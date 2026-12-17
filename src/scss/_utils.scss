@@ -1,0 +1,35 @@
+// Utility classes for dialing in responsive visibility.
+// Kept together in a "package" style (pure generic classes, not tied to app
+// selectors) — once the thresholds settle, the file moves into the
+// @popovandrii/ui-elements package as an opt-in dist/utils.css, like base.css.
+//
+// !important here is justified (not cruft): ui-elements style.css is loaded in the
+// head AFTER our style.css, and its rules like .UIsp{display:grid} have the same
+// specificity (0,1,0) but load later — without !important they'd override the
+// utility on the component root. A utility should win by definition.
+
+// --- Hide by orientation (any viewport, including desktop) ---
+.h-portrait {
+  @media (orientation: portrait) {
+    display: none !important;
+  }
+}
+
+.h-landscape {
+  @media (orientation: landscape) {
+    display: none !important;
+  }
+}
+
+// --- Hide on mobile only (the threshold excludes desktop) ---
+.h-portrait-m {
+  @media (orientation: portrait) and (max-width: 768px) {
+    display: none !important;
+  }
+}
+
+.h-landscape-m {
+  @media (orientation: landscape) and (max-height: 600px) {
+    display: none !important;
+  }
+}

@@ -1,0 +1,53 @@
+/* 📡 Signals → https://194-242-56-10.sslip.io/m/gh */
+@use './var' as *;
+
+:root {
+  // Height of the open console. On mobile in landscape the viewport is low —
+  // a fixed 450px spilled off-screen and covered the header. We cap it to a
+  // fraction of the viewport (dvh accounts for mobile browser bars); on desktop
+  // and in portrait it stays 450px.
+  --console-open-h: 450px;
+  --console-open-h: min(450px, 60dvh);
+}
+
+// On mobile in landscape (low viewport) we open the console to the full window
+// height — the body takes the viewport minus the header (2rem). max-height excludes
+// desktop, where orientation is also landscape but the window is tall.
+@media (orientation: landscape) and (max-height: 600px) {
+  :root {
+    --console-open-h: calc(100dvh - 2rem);
+  }
+}
+
+.wrapper {
+  height: 100vh;
+  overflow-y: auto;
+  padding-bottom: 2.5rem;
+  transition: padding-bottom 0.3s ease;
+}
+
+body.console-open .wrapper {
+  padding-bottom: calc(2.5rem + var(--console-open-h) + 20px);
+}
+
+.container-adaptive {
+  width: 100%;
+  max-width: $container-max-width;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: $container-padding;
+  padding-right: $container-padding;
+}
+
+.content {
+  display: grid;
+  gap: 1rem;
+
+  // Grid items default to min-width:auto (their intrinsic content size), so a wide
+  // child (the settings table) grows the item past the container instead of being
+  // clipped/scrolled by it — the whole page ends up scrolling sideways instead of
+  // just the table. Overriding to 0 lets width:100% / overflow-x:auto win.
+  > * {
+    min-width: 0;
+  }
+}

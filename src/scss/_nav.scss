@@ -1,0 +1,71 @@
+@use './var' as *;
+
+/* The bar itself is @popovandrii/ui-elements Nav (.UInav): layout, the burger, the
+   off-canvas drawer and its modal behaviour all ship with the component. What is left
+   here is the project's own skin — Nav reads its colours from --n-50…--n-950, which
+   default to the grey scale, so a variant is just a remap of those six.
+
+   Custom property values are literal in Sass, so the palette vars need interpolation:
+   `--n-100: $c-w-50` would emit the dollar sign verbatim. */
+
+.UInav {
+  &.danger {
+    --n-50: #{$c-d-50};
+    --n-100: #{$c-d-50};
+    --n-300: #{$c-d-300};
+    --n-500: #{$c-d-500};
+    --n-700: #{$c-d-700};
+    --n-950: #{$c-d-950};
+  }
+
+  &.info {
+    --n-50: #{$c-i-50};
+    --n-100: #{$c-i-50};
+    --n-300: #{$c-i-300};
+    --n-500: #{$c-i-500};
+    --n-700: #{$c-i-700};
+    --n-950: #{$c-i-950};
+  }
+
+  &.primary {
+    --n-50: #{$c-p-50};
+    --n-100: #{$c-p-50};
+    --n-300: #{$c-p-300};
+    --n-500: #{$c-p-500};
+    --n-700: #{$c-p-700};
+    --n-950: #{$c-p-950};
+  }
+
+  &.success {
+    --n-50: #{$c-s-50};
+    --n-100: #{$c-s-50};
+    --n-300: #{$c-s-300};
+    --n-500: #{$c-s-500};
+    --n-700: #{$c-s-700};
+    --n-950: #{$c-s-950};
+  }
+
+  &.warning {
+    --n-50: #{$c-w-50};
+    --n-100: #{$c-w-50};
+    --n-300: #{$c-w-300};
+    --n-500: #{$c-w-500};
+    --n-700: #{$c-w-700};
+    --n-950: #{$c-w-950};
+  }
+}
+
+/* The bar sizes the logo with `width: auto; max-height: …`, which needs an intrinsic
+   size to work from. Our mark is an inline <svg> carrying only a viewBox — no width or
+   height attribute, so there is nothing to derive a width from and it collapses to zero.
+   Give it both axes outright. */
+.UInav__logo svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* Wider than the 10rem the `sm` modifier gives: the caption carries the pair plus its
+   status ("BTCUSDT running"), and the options list inherits the control's width. */
+.nav-pairs.UIselect {
+  width: 14rem;
+}

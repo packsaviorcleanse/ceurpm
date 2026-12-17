@@ -1,0 +1,138 @@
+<nav class="UInav UInav--sticky warning" aria-label="Main">
+  <a class="UInav__logo" href="/">
+    <svg viewBox="0 0 16 16">
+      <rect x="1" y="1" width="4" height="4" fill="#2ebd85" />
+      <rect x="6" y="1" width="4" height="4" fill="#707a8a" />
+      <rect x="11" y="1" width="4" height="4" fill="#f6465d" />
+      <rect x="1" y="6" width="4" height="4" fill="#707a8a" />
+      <rect x="6" y="6" width="4" height="4" fill="#f6465d" />
+      <rect x="11" y="6" width="4" height="4" fill="#2ebd85" />
+      <rect x="1" y="11" width="4" height="4" fill="#f6465d" />
+      <rect x="6" y="11" width="4" height="4" fill="#2ebd85" />
+      <rect x="11" y="11" width="4" height="4" fill="#707a8a" />
+    </svg>
+  </a>
+
+  <div class="UInav__panel">
+    <ul class="UInav__start">
+      <li><a class="UInav__link" href="/info">My Balance</a></li>
+      <li>
+        <div class="UIselect sm nav-pairs" id="pairsMenu" tabindex="0" role="listbox" aria-haspopup="listbox">
+          <span class="UIselect-selected">In progress</span>
+          <span class="UIselect-arrow">&#9662;</span>
+          <input type="hidden" name="pairsMenu" />
+          <ul class="UIselect-options" hidden>
+            <li class="UIselect-options__search" role="search">
+              <input type="text" aria-label="Search pairs" />
+            </li>
+            <li class="UIselect-options__items" role="presentation">
+              <ul role="group"></ul>
+            </li>
+          </ul>
+        </div>
+      </li>
+    </ul>
+
+    <div class="UInav__end">
+      <a href="/login/logout" data-value="logout" class="nav-logout UIb sm">Logout</a>
+    </div>
+  </div>
+
+  <div class="UInav__pinned">
+    <label class="switch">
+      <svg class="icon switch-icon" id="themeIcon">
+        <use href="/sprite.svg#sun"></use>
+      </svg>
+      <input type="checkbox" id="themeToggle" />
+    </label>
+  </div>
+
+  <button class="UInav__toggle" type="button"><span class="UInav__burger"></span></button>
+</nav>
+
+<script>
+  (function() {
+    const navEl = document.querySelector('.UInav');
+    const selectEl = document.getElementById('pairsMenu');
+    const options = selectEl.querySelector('.UIselect-options__items ul');
+
+    new UiElements.Nav();
+
+    // Scoped to the bar — not to the select, which would bind nothing: scan() looks for
+    // `.UIselect` *inside* the root, and an element is not its own descendant.
+    //
+    // Constructed here on purpose, too. This classic script runs during parse, i.e.
+    // before the page's deferred `type="module"` entry runs its own document-wide
+    // `new UiElements.Select()`. That order matters: whichever manager scans first marks
+    // the control bound and the other one skips it. Were the page manager to reach it
+    // first, it would bind the toggle listeners and this manager would add a second set
+    // on top — every click would open and close the list in the same tick. The root also
+    // keeps destroy() below off the page's own selects.
+    const pairs = new UiElements.Select({}, false, {
+      root: navEl,
+    });
+
+    // An option's payload is its data-value, not an href, so the listbox navigates
+    // only because we say so here.
+    selectEl.addEventListener('ui-select-change', (e) => {
+      const symbol = e.detail.value;
+      if (symbol) window.location.href = `/spotbot/${symbol}`;
+    });
+
+    async function fetchActiveSymbols() {
+      const res = await fetch('/api/symbols');
+      const symbols = await res.json();
+
+      // The pair being viewed, so the closed control shows it instead of the placeholder.
+      const current = decodeURIComponent(window.location.pathname).match(
+        /^\/spotbot\/([^/]+)/
+      )?.[1];
+
+      options.replaceChildren(); // clear before filling: otherwise a repeated call (after a cancel) doubles it
+
+      for (const [, value] of symbols.entries()) {
+        const li = document.createElement('li');
+
+        var status = '';
+
+        if (value.status != 0) {
+          status = value.status == 1 ? 'running' : 'pause';
+        }
+
+        // base/quote in the link aren't needed: GET /spotbot/:currency derives them
+        // from exchangeInfo. And symbols flagged by the recovery scan at startup have
+        // no base/quote in pair — the link came out ?base=undefined&quote=undefined.
+        li.setAttribute('role', 'option');
+        li.dataset.value = value.symbol;
+        li.textContent = `${value.symbol} ${status}`;
+
+        // scan() reads this to fill the closed control's caption and hidden input.
+        // Doing it here rather than through setValue() leaves ui-select-change unfired
+        // — that event navigates, so emitting it on load would be a redirect loop.
+        if (value.symbol === current) li.setAttribute('aria-selected', 'true');
+
+        options.appendChild(li);
+      }
+
+      // Select binds a click listener per <li>, and scan() skips a control it has
+      // already bound — so options swapped in under a live Select stay dead until it
+      // is torn down and rebound. This is what keeps a pair added or deleted at
+      // runtime clickable.
+      pairs.destroy();
+      pairs.scan();
+    }
+
+    window.fetchActiveSymbols = fetchActiveSymbols;
+    fetchActiveSymbols();
+
+    // Re-sync the pair list label once this page's WS has told the server
+    // the real running state — the initial fetch above can race ahead of
+    // that subscribe/spotStatus round trip and cache a stale "pause".
+    window.addEventListener('spot-status-change', fetchActiveSymbols);
+
+    document.querySelector('.nav-logout')?.addEventListener('ui-button-change', () => {
+      window.location.href = '/login/logout';
+    });
+  })();
+
+</script>

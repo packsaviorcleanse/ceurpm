@@ -1,0 +1,33 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+const express = require('express');
+const router = express.Router();
+
+const { InvokeApi } = require('../lib/invokeAPI');
+const { getPublicIp } = require('../lib/serverIp');
+const { getKeysInfo, checkKeys } = require('../lib/checkKeys');
+const { DONATIONS } = require('../lib/donations');
+
+const apiMethod = InvokeApi.getInstance();
+
+router.get('/', async function (req, res, next) {
+  const [result, serverIp] = await Promise.all([apiMethod.getSpotSymbols(), getPublicIp()]);
+  res.render('index', {
+    title: 'Main Page',
+    info: result.success ? result.message : { symbols: [] },
+    serverIp,
+    keys: getKeysInfo(),
+    donations: DONATIONS,
+  });
+});
+
+// Check a key pair (real | test) with a signed request to Binance
+router.post('/check-keys', async function (req, res, next) {
+  const env = req.body?.env;
+  if (env !== 'real' && env !== 'test') {
+    return res.status(400).json({ success: false, message: 'env must be "real" or "test"' });
+  }
+  const result = await checkKeys(env);
+  res.json(result);
+});
+
+module.exports = router;

@@ -1,0 +1,35 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+/src/data
+/src/node_modules
+/src/storage/*.key
+/src/vendor
+/src/Homestead.json
+/src/Homestead.yaml
+/src/npm-debug.log
+/src/yarn-error.log
+/src/public/hot
+/src/public/js
+/src/public/css
+/src/public/fonts
+/src/public/build
+/src/public/storage
+/src/public/mix-manifest.json
+/src/.env
+/src/.env.backup
+/src/.phpunit.result.cache
+/backup
+/tmp
+/.idea
+/.vscode
+/.env
+*ash_history
+graphify-out
+/.claude
+
+# VitePress docs
+/docs/node_modules
+/docs/.vitepress/dist
+/docs/.vitepress/cache
+/docs/.plan.md
+/public
+CLAUDE.md

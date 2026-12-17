@@ -1,0 +1,15 @@
+/* 📡 Signals → https://194-242-56-10.sslip.io/m/gh */
+@use './var' as *;
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  user-select: none;
+  padding: 0.25rem 0.75rem;
+
+  input {
+    display: none;
+  }
+}

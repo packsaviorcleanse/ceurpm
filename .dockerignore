@@ -1,0 +1,52 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+# databases mysql pgsql..
+tmp/
+
+src/data/*
+
+Dockerfile
+# docker-config/ НЕ игнорируем: prod-образ копирует entrypoint.sh внутрь
+compose.public.yml
+compose.yml
+compose.prod.yml
+Homestead.json
+Homestead.yaml
+npm-debug.log
+node_modules/
+**/node_modules
+public/hot/
+public/storage/
+vendor/
+storage/*.key
+storage/framework/cache/**
+storage/framework/sessions/**
+storage/framework/views/**
+yarn-error.log
+
+.env*
+**/.env*
+.idea
+.phpunit.result.cache
+
+**.git
+**.gitignore
+**.gitattributes
+**.sass-cache
+
+*.md
+!README*.md
+README-secret.md
+
+# dev/deploy-only — never needed inside the image (prod copies src/ selectively;
+# the builder only needs scss to compile CSS, so these can be dropped entirely)
+**/graphify-out
+.claude/
+init
+src/test
+src/tools
+src/php
+src/.env.example
+src/nodemon.json
+src/eslint.config.cjs
+src/.stylelintrc.json
+src/.stylelintignore
